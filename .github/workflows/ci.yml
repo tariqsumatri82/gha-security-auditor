@@ -10,11 +10,17 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.12"]
+        # 3.9 has no build for the current ubuntu-latest image, so it runs on
+        # 22.04 where setup-python still provides it. 3.12 runs on latest.
+        include:
+          - python-version: "3.9"
+            os: ubuntu-22.04
+          - python-version: "3.12"
+            os: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     steps:
       # Every action here is pinned by commit SHA: this workflow is audited by
       # the tool it ships, and GHA01 flags a tag ref.
