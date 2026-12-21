@@ -125,6 +125,18 @@ Exit 3 is separate from 1 on purpose: CI can tell "audited clean" from "not audi
 
 The exit code does the work: 1 means there is something to review, 3 means part of the set was not read. `--format json` writes a documented object (`tool`, `version`, `audit_version`, `root`, `files[]` with `path`, `parsed`, `jobs`, `steps`, `findings[]` of `id`, `line`, `context`, `message`, `fix`, `anchor`, plus `totals`) for a dashboard or a review comment. See [`docs/ci-recipes.md`](docs/ci-recipes.md).
 
+## Use it as a reusable action
+
+```yaml
+- uses: tariqsumatri82/gha-security-auditor@main
+  with:
+    path: .github/workflows
+```
+
+`path` is the only input: a workflow directory, a repository root, or a single workflow file. It defaults to `.`, and a repository root audits that repository's `.github/workflows`. Nothing is installed and nothing is fetched — the action is a composite step that runs `ghaudit.py` with the Python already on the runner.
+
+The step fails whenever ghaudit exits non-zero: `1` when there is a flag for review, `2` on a usage error, `3` when a workflow file could not be parsed and was not audited. A red step means "read the output" — a flag is a reason to look, not a proven exploit. Pin the ref to a full commit SHA in your own workflows; `@main` is shown only because no release tag exists yet, and ghaudit's own GHA01 flags exactly that kind of ref.
+
 ## YAML parsing: what it supports, and what it does not
 
 ghaudit ships its own reader for the workflow subset instead of depending on PyYAML, so it runs anywhere Python runs with no install step, and so every key and value carries the physical line it came from — a finding that cannot name a line is not actionable.
