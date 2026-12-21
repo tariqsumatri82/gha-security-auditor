@@ -1,0 +1,23 @@
+name: ghaudit
+description: Audit GitHub Actions workflow files for the patterns behind supply-chain and script-injection incidents. Every finding is a flag for review, not a proven exploit.
+
+author: tariqsumatri82
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: A workflow directory, a repository root, or a single workflow file to audit.
+    required: false
+    default: .
+
+runs:
+  using: composite
+  steps:
+    - name: Audit workflows with ghaudit
+      shell: bash
+      env:
+        GHAUDIT_PATH: ${{ inputs.path }}
+      run: python3 "${{ github.action_path }}/ghaudit.py" "$GHAUDIT_PATH"
